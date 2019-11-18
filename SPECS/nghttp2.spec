@@ -1,11 +1,16 @@
 Summary: Experimental HTTP/2 client, server and proxy
 Name: nghttp2
 Version: 1.33.0
-Release: 1%{?dist}
+Release: 1%{?dist}.1
 License: MIT
 Group: Applications/Internet
 URL: https://nghttp2.org/
 Source0: https://github.com/tatsuhiro-t/nghttp2/releases/download/v%{version}/nghttp2-%{version}.tar.xz
+
+# backport security fixes from nghttp2-1.39.2 (CVE-2019-9511 and CVE-2019-9513)
+Patch1: nghttp2-1.31.1-CVE-2019-9511-and-CVE-2019-9513.patch
+BuildRequires: automake
+BuildRequires: libtool
 
 BuildRequires: CUnit-devel
 BuildRequires: c-ares-devel
@@ -45,6 +50,8 @@ for building applications with libnghttp2.
 
 %prep
 %setup -q
+%patch1 -p1
+autoreconf -fiv
 
 # make fetch-ocsp-response use Python 3
 sed -e '1 s|^#!/.*python|&3|' -i script/fetch-ocsp-response
@@ -115,6 +122,9 @@ make %{?_smp_mflags} check
 
 
 %changelog
+* Mon Aug 19 2019 Kamil Dudka <kdudka@redhat.com> 1.33.0-1.el8_0_0.1
+- backport security fixes from nghttp2-1.39.2 (CVE-2019-9511 and CVE-2019-9513)
+
 * Tue Oct 09 2018 Kamil Dudka <kdudka@redhat.com> 1.33.0-1
 - use python3 for build
 - update to the latest upstream release (#1636992)
