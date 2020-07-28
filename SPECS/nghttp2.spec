@@ -1,7 +1,7 @@
 Summary: Experimental HTTP/2 client, server and proxy
 Name: nghttp2
 Version: 1.33.0
-Release: 1%{?dist}.1
+Release: 3%{?dist}.1
 License: MIT
 Group: Applications/Internet
 URL: https://nghttp2.org/
@@ -9,6 +9,10 @@ Source0: https://github.com/tatsuhiro-t/nghttp2/releases/download/v%{version}/ng
 
 # backport security fixes from nghttp2-1.39.2 (CVE-2019-9511 and CVE-2019-9513)
 Patch1: nghttp2-1.31.1-CVE-2019-9511-and-CVE-2019-9513.patch
+
+# prevent DoS caused by overly large SETTINGS frames (CVE-2020-11080)
+Patch2: nghttp2-1.33.0-CVE-2020-11080.patch
+
 BuildRequires: automake
 BuildRequires: libtool
 
@@ -51,6 +55,7 @@ for building applications with libnghttp2.
 %prep
 %setup -q
 %patch1 -p1
+%patch2 -p1
 autoreconf -fiv
 
 # make fetch-ocsp-response use Python 3
@@ -122,7 +127,13 @@ make %{?_smp_mflags} check
 
 
 %changelog
-* Mon Aug 19 2019 Kamil Dudka <kdudka@redhat.com> 1.33.0-1.el8_0_0.1
+* Tue Jun 09 2020 Kamil Dudka <kdudka@redhat.com> 1.33.0-3.el8_2.1
+- prevent DoS caused by overly large SETTINGS frames (CVE-2020-11080)
+
+* Wed Aug 28 2019 Kamil Dudka <kdudka@redhat.com> 1.33.0-3
+- rebuild to trigger gating (#1681044)
+
+* Mon Aug 19 2019 Kamil Dudka <kdudka@redhat.com> 1.33.0-2
 - backport security fixes from nghttp2-1.39.2 (CVE-2019-9511 and CVE-2019-9513)
 
 * Tue Oct 09 2018 Kamil Dudka <kdudka@redhat.com> 1.33.0-1
